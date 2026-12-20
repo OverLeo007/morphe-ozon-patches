@@ -1,4 +1,4 @@
-rootProject.name = "ozon-cleanup"
+rootProject.name = "morphe-patches"
 
 pluginManagement {
     repositories {

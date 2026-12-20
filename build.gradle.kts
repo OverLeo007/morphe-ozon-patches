@@ -1,1 +1,1 @@
-// Build settings for the independent Ozon cleanup patch bundle.
+// Build settings for the shared Morphe patch bundle.

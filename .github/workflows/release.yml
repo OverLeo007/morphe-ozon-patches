@@ -5,13 +5,7 @@ on:
   push:
   workflow_call:
     inputs:
-      ozon_version:
-        type: string
-        required: true
-      ozon_code:
-        type: string
-        required: true
-      apk_sha256:
+      updates:
         type: string
         required: true
     secrets:
@@ -19,7 +13,7 @@ on:
         required: false
 
 concurrency:
-  group: ozon-release-${{ github.ref }}
+  group: patches-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -43,10 +37,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Test feed layout
-        run: |
-          javac --release 8 -d "$RUNNER_TEMP/feed-tests" extensions/extension/src/main/java/local/ozon/FeedLayout.java tests/FeedLayoutTest.java
-          java -cp "$RUNNER_TEMP/feed-tests" local.ozon.FeedLayoutTest
+      - name: Test shared release logic and app patches
+        if: inputs.updates == ''
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -59,24 +52,19 @@ jobs:
 
       # This commit stays local until semantic-release pushes the prepared release.
       # The APK and build products stay in the read-only verification job.
-      - name: Stage the validated Ozon target
-        if: inputs.ozon_version != ''
+      - name: Stage verified app updates
+        if: inputs.updates != ''
         env:
-          VERSION: ${{ inputs.ozon_version }}
-          CODE: ${{ inputs.ozon_code }}
-          APK_SHA256: ${{ inputs.apk_sha256 }}
+          UPDATES: ${{ inputs.updates }}
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/main
           test "$(git branch --show-current)" = main
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
-          [[ "$APK_SHA256" =~ ^[0-9a-f]{64}$ ]]
-          python3 .github/scripts/ozon_update.py stage --version "$VERSION" --code "$CODE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "bump: support Ozon $VERSION ($CODE)" -m "Validated APK SHA-256 $APK_SHA256" \
-            -- patches/src/main/kotlin/local/ozon/Target.kt
+          python3 .github/scripts/app_update.py stage
 
       # Semantic release runs its own Gradle build command.
       # Only dev and main branch will generate a release as specified by .releaserc
@@ -88,24 +76,16 @@ jobs:
           MORPHE_SIGNING_KEY: ${{ secrets.MORPHE_SIGNING_KEY }}
 
       - name: Require an automatic stable release
-        if: inputs.ozon_version != ''
+        if: inputs.updates != ''
         env:
           PUBLISHED: ${{ steps.release.outputs.new_release_published }}
-          VERSION: ${{ inputs.ozon_version }}
-          CODE: ${{ inputs.ozon_code }}
-        run: |
-          test "$PUBLISHED" = true
-          jq -e --arg v "$VERSION" --argjson c "$CODE" '
-            (.patches | length) == 6 and
-            all(.patches[]; .compatiblePackages[0].targets[0] |
-              .version == $v and (.versionCodes | length) > 0 and all(.versionCodes[]; . == $c))
-          ' patches-list.json
+        run: test "$PUBLISHED" = true
 
       - name: Attest
         if: steps.release.outputs.new_release_published == 'true'
         uses: actions/attest-build-provenance@v4
         with:
-          subject-name: 'Ozon cleanup ${{ steps.release.outputs.new_release_git_tag }}'
+          subject-name: "OverLeo's patches ${{ steps.release.outputs.new_release_git_tag }}"
           subject-path: patches/build/libs/patches-*.mpp
 
       # Always verify compilation when semantic-release did not publish a release.
