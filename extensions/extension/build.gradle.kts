@@ -1,7 +1,7 @@
 extension {
-    name = "extensions/extension.mpe"
+    name = "extensions/layout.mpe"
 }
 
 android {
-    namespace = "app.template.extension"
+    namespace = "local.ozon.layout"
 }
