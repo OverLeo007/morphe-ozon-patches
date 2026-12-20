@@ -1,3 +1,9 @@
+## [1.2.0-dev.1](https://github.com/OverLeo007/morphe-patches/compare/v1.1.0...v1.2.0-dev.1) (2026-12-20)
+
+### ✨ New Features
+
+* **ozon:** add Russian settings for 16 local interface toggles ([3cfd46d](https://github.com/OverLeo007/morphe-patches/commit/3cfd46d5684af257ad849970fd37ce3bacf37f6f))
+
 ## [1.1.0](https://github.com/OverLeo007/morphe-patches/compare/v1.0.1...v1.1.0) (2026-12-20)
 
 ### ✨ New Features
