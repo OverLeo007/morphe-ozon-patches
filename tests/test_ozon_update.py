@@ -46,6 +46,20 @@ class UpdateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 inspect(cert, manifest)
 
+    def test_one_installable_bundle(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            for suffix in ("-javadoc", "-sources"):
+                (folder / f"patches-1.0.0{suffix}.mpp").touch()
+            with self.assertRaises(ValueError):
+                update.android_bundle(folder)
+            expected = folder / "patches-1.0.0.mpp"
+            expected.touch()
+            self.assertEqual(update.android_bundle(folder), expected)
+            (folder / "patches-2.0.0.mpp").touch()
+            with self.assertRaises(ValueError):
+                update.android_bundle(folder)
+
     def test_manager_catalog(self):
         def entry(name):
             target = dict(version="19.48.2", minSdk=26, isExperimental=False,

@@ -110,6 +110,14 @@ def check_report(report, version):
             "Patching or rebuilding incomplete")
 
 
+def android_bundle(directory):
+    # generatePatchesList also builds the sources and Javadoc archives.
+    bundles = [p for p in directory.glob("patches-*.mpp")
+               if not p.stem.endswith(("-sources", "-javadoc"))]
+    require(len(bundles) == 1, f"Expected one Android MPP, found {[p.name for p in bundles]}")
+    return bundles[0]
+
+
 def validate(apk, tools, desktop, bundle, work, candidate):
     require(digest(desktop) == DESKTOP_SHA256, "Morphe Desktop SHA-256 did not match")
     with zipfile.ZipFile(bundle) as archive:
@@ -160,9 +168,8 @@ def main():
     else:
         require(old == candidate and digest(apk) == os.environ["OZON_SHA256"], "Candidate changed")
         check_catalog(json.loads(Path("patches-list.json").read_text(encoding="utf-8")), candidate)
-        bundles = list(Path("patches/build/libs").glob("patches-*.mpp"))
-        require(len(bundles) == 1, "Expected exactly one newly built MPP")
-        validate(apk, tools, work / "desktop.jar", bundles[0], work, candidate)
+        bundle = android_bundle(Path("patches/build/libs"))
+        validate(apk, tools, work / "desktop.jar", bundle, work, candidate)
 
 
 if __name__ == "__main__":
