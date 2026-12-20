@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-20T14:33:16",
-  "description": "## 1.0.0 (2026-12-20)\n\n### ✨ New Features\n\n* add Ozon 19.48.1 feed cleanup and optional privacy patches ([8ee725c](https://github.com/OverLeo007/morphe-ozon-patches/commit/8ee725c28cb5c68305fa79960557040db90ca322))",
-  "download_url": "https://github.com/OverLeo007/morphe-ozon-patches/releases/download/v1.0.0/patches-1.0.0.mpp",
+  "created_at": "2026-12-20T15:03:34",
+  "description": "## [1.0.1-dev.1](https://github.com/OverLeo007/morphe-ozon-patches/compare/v1.0.0...v1.0.1-dev.1) (2026-12-20)\n\n### 🐛 Bug Fixes\n\n* match Composer submission in both Google Play and standalone Ozon builds ([2b6e462](https://github.com/OverLeo007/morphe-ozon-patches/commit/2b6e462763e64e06dc47be69dea1dd822ba8dce9))",
+  "download_url": "https://github.com/OverLeo007/morphe-ozon-patches/releases/download/v1.0.1-dev.1/patches-1.0.1-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.0.0"
+  "version": "1.0.1-dev.1"
 }
