@@ -10,16 +10,16 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "io.github.overleo007.ozon"
+group = "io.github.overleo007.patches"
 
 patches {
     about {
-        name = "Чистая витрина"
-        description = "Фильтры ленты и настройки приватности для Ozon на Android"
-        source = "https://github.com/OverLeo007/morphe-ozon-patches.git"
+        name = "OverLeo's patches"
+        description = "Патчи для приложений Android в Morphe Manager"
+        source = "https://github.com/OverLeo007/morphe-patches.git"
         author = "OverLeo007"
-        contact = "https://github.com/OverLeo007/morphe-ozon-patches/issues"
-        website = "https://github.com/OverLeo007/morphe-ozon-patches"
+        contact = "https://github.com/OverLeo007/morphe-patches/issues"
+        website = "https://github.com/OverLeo007/morphe-patches"
         license = "GPLv3"
     }
 }
