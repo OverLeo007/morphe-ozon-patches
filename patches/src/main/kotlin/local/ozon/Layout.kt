@@ -3,6 +3,7 @@ package local.ozon
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.classDefByOrNull
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -12,6 +13,7 @@ internal const val TILES = APP + "product/tiles/tilegrid2/presentation/"
 private const val STOREFRONT = APP + "storefront/widgets/"
 internal const val MANAGER = "Lru/ozon/composer/ui/recycler/layout/ComposerGridLayoutManager;"
 private const val LIST_TYPE = "Ljava/util/ArrayList;"
+private const val SUBMIT_SIGNATURE = "(${LIST_TYPE}ZLkotlin/jvm/functions/Function0;)V"
 
 // Match types at patch time. The extension sees only one byte per item, never product data.
 private val models = mapOf(
@@ -28,31 +30,42 @@ private val models = mapOf(
 
 internal fun installLayoutFilter() {
     installTileMargins()
-    // Resolve obfuscated classes from Composer's layout manager and presentation types.
+    // R8 swaps the owner and state arguments in Play builds and can rename the
+    // entire state package. Identify the method by the adapter call it ends with.
     val manager = checkNotNull(classDefByOrNull(MANAGER))
-    val method = manager.fields.map { it.type }.distinct()
+    val candidates = manager.fields.map { it.type }.distinct()
         .filter { it.startsWith("L") && !it.startsWith("Ljava/") && !it.startsWith("Landroid") }
         .mapNotNull { classDefByOrNull(it) }
         .flatMap { it.methods }
-        .singleOrNull {
-            it.returnType == "V" && it.parameterTypes.size == 2 &&
-                it.parameterTypes[0].toString() == it.definingClass &&
-                it.parameterTypes[1].toString().startsWith("Lru/ozon/composer/state/")
-        } ?: error("Cannot identify Composer screen submission")
+        .filter { method ->
+            val params = method.parameterTypes.map { it.toString() }
+            if (!AccessFlags.STATIC.isSet(method.accessFlags) || method.returnType != "V" ||
+                params.size != 2 || params.count { it == method.definingClass } != 1 ||
+                params.any { !it.startsWith("L") }
+            ) return@filter false
+            val code = method.implementation?.instructions?.toList() ?: return@filter false
+            val call = code.getOrNull(code.lastIndex - 1) as? ReferenceInstruction
+            call?.opcode == Opcode.INVOKE_VIRTUAL && call.reference.toString().endsWith(SUBMIT_SIGNATURE)
+        }
+    val method = checkNotNull(candidates.singleOrNull()) {
+        "Expected one Composer screen submission, found ${candidates.size}"
+    }
     val owner = method.definingClass
-    val state = method.parameterTypes[1].toString()
-    val submit = target(owner, method.name, "V", owner, state)
+    val params = method.parameterTypes.map { it.toString() }
+    val state = params.single { it != owner }
+    val submit = target(owner, method.name, "V", params[0], params[1])
     val at = submit.instructions.lastIndex - 1
     val args = submit.instructions[at] as? FiveRegisterInstruction
     val callback = submit.instructions[at - 1] as? FiveRegisterInstruction
-    val adapterCall = (submit.instructions[at] as? ReferenceInstruction)?.reference.toString()
     val init = (submit.instructions[at - 1] as? ReferenceInstruction)?.reference.toString()
     check(submit.implementation!!.registerCount == 11 &&
-        adapterCall.endsWith("(${LIST_TYPE}ZLkotlin/jvm/functions/Function0;)V") &&
         init.endsWith("-><init>(Z$owner$LIST_TYPE)V") &&
-        callback?.opcode == Opcode.INVOKE_DIRECT && callback.registerF == 2 &&
-        args?.opcode == Opcode.INVOKE_VIRTUAL && args.registerD == 2 &&
-        args.registerC == 10 && args.registerE == 1 && args.registerF == 0 &&
+        callback?.opcode == Opcode.INVOKE_DIRECT && callback.registerCount == 4 &&
+        callback.registerC == 0 && callback.registerD == 1 &&
+        callback.registerE == 9 + params.indexOf(owner) && callback.registerF == 2 &&
+        args?.opcode == Opcode.INVOKE_VIRTUAL && args.registerCount == 4 &&
+        args.registerC == 9 + params.indexOf(state) && args.registerD == 2 &&
+        args.registerE == 1 && args.registerF == 0 &&
         submit.instructions.last().opcode == Opcode.RETURN_VOID
     ) { "Composer adapter submission changed" }
 
