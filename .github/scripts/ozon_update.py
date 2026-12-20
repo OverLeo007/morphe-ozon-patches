@@ -82,8 +82,21 @@ def inspect_apk(apk, tools, original):
     require(match and match[1] == PACKAGE, "Wrong package")
     require(re.search(r"^(?:minSdkVersion|sdkVersion):'26'$", info, re.M),
             "Minimum SDK changed, review Compatibility")
-    require(" split='" not in match[0] and " split='" not in info.splitlines()[0], "Expected a full APK")
+    require(" split='" not in info.splitlines()[0], "Expected a full APK")
     return details(match[3], match[2])
+
+
+def check_catalog(catalog, candidate):
+    patches = catalog["patches"]
+    require(sorted(entry["name"] for entry in patches) == sorted(PATCHES), "Unexpected patch list")
+    for entry in patches:
+        app, = entry["compatiblePackages"]
+        target, = app["targets"]
+        require(app["packageName"] == PACKAGE and app["apkFileType"] == "APK"
+                and target["version"] == candidate[0] and target["minSdk"] == 26
+                and target["isExperimental"] is False
+                and set(target["versionCodes"].values()) == {candidate[1]},
+                f"Incompatible Manager metadata for {entry['name']}")
 
 
 def check_report(report, version):
@@ -146,6 +159,7 @@ def main():
             print(f"update={str(update).lower()}\nversion={version}\ncode={code}\nsha256={sha}", file=out)
     else:
         require(old == candidate and digest(apk) == os.environ["OZON_SHA256"], "Candidate changed")
+        check_catalog(json.loads(Path("patches-list.json").read_text(encoding="utf-8")), candidate)
         bundles = list(Path("patches/build/libs").glob("patches-*.mpp"))
         require(len(bundles) == 1, "Expected exactly one newly built MPP")
         validate(apk, tools, work / "desktop.jar", bundles[0], work, candidate)

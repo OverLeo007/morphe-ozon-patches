@@ -46,6 +46,23 @@ class UpdateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 inspect(cert, manifest)
 
+    def test_manager_catalog(self):
+        def entry(name):
+            target = dict(version="19.48.2", minSdk=26, isExperimental=False,
+                          versionCodes=dict(ARM64_V8A=2739, X86=2739))
+            app = dict(packageName=update.PACKAGE, apkFileType="APK", targets=[target])
+            return dict(name=name, compatiblePackages=[app])
+
+        patches = [entry(name) for name in sorted(update.PATCHES)]
+        candidate = ("19.48.2", 2739)
+        update.check_catalog({"patches": patches}, candidate)
+        with self.assertRaises(ValueError):
+            update.check_catalog({"patches": patches[:-1]}, candidate)
+        stale = patches[-1]["compatiblePackages"][0]["targets"][0]
+        stale["versionCodes"]["X86"] = 2738
+        with self.assertRaises(ValueError):
+            update.check_catalog({"patches": patches}, candidate)
+
     def test_incomplete_or_wrong_report(self):
         report = dict(success=True, packageName=update.PACKAGE, packageVersion="19.48.1",
                       appliedPatches=sorted(update.PATCHES), failedPatches=[],

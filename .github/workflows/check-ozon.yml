@@ -15,6 +15,7 @@ on:
       - '.github/workflows/check-ozon.yml'
       - '.github/scripts/ozon_update.py'
       - 'tests/test_ozon_update.py'
+      - '.github/workflows/release.yml'
 
 permissions:
   contents: read
@@ -62,7 +63,7 @@ jobs:
         run: |
           javac --release 8 -d "$RUNNER_TEMP/feed-tests" extensions/extension/src/main/java/local/ozon/FeedLayout.java tests/FeedLayoutTest.java
           java -cp "$RUNNER_TEMP/feed-tests" local.ozon.FeedLayoutTest
-          ./gradlew --no-daemon :patches:buildAndroid
+          ./gradlew --no-daemon :patches:buildAndroid :patches:generatePatchesList
       - name: Validate all patches against the verified APK
         if: steps.apk.outputs.update == 'true' || github.event_name != 'schedule'
         env:
