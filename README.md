@@ -33,11 +33,21 @@
 | 1 | [**Ozon**](PATCHES.md#ozon-ruozonappandroid) | 6 | `19.48.1` | [`ru.ozon.app.android`](https://play.google.com/store/apps/details?id=ru.ozon.app.android) |
 <!-- PATCHES_END -->
 
+## Автоматическая проверка Ozon
+
+[Check Ozon](https://github.com/OverLeo007/morphe-ozon-patches/actions/workflows/check-ozon.yml) дважды в сутки, в 03:23 и 15:23 UTC, скачивает стабильный APK с сайта Ozon. Задача проверяет подпись издателя, имя пакета, минимальную версию Android и номер сборки. Если версия и код сборки совпадают с [Target.kt](patches/src/main/kotlin/local/ozon/Target.kt), повторного выпуска нет.
+
+Для новой сборки GitHub Actions запускает тесты раскладки, собирает пакет и проверяет каталог для Manager. Morphe Desktop применяет все шесть патчей с `--validate`. Скрипт проверяет отчёт, структуру и версию пересобранного APK. Автоматический выпуск из `main` разрешён только после успешной проверки. В GitHub Releases попадает пакет `.mpp`. Исходный и изменённый APK остаются на временной машине.
+
+Если проверка не прошла, откройте журнал задачи `verify`. Для повторного запуска выберите **Run workflow** в ветке `main`. По умолчанию ручной запуск проверяет даже текущую версию и ничего не публикует. Для выпуска совместимой новой версии установите флажок **Publish a compatible newer build from main**.
+
+Проверка не запускает Ozon на устройстве. После обновления проверьте на телефоне прокрутку ленты, отступы карточек, поиск и открытие товара. После 60 дней без активности в публичном репозитории [GitHub отключает расписание](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Возобновить его можно через **Actions → Check Ozon → Enable workflow**.
+
 ## Сборка и обновление
 
 Нужны JDK 21 и Android SDK. Выполните `./gradlew buildAndroid` (в Windows — `.\gradlew.bat buildAndroid`). Результат появится в `patches/build/libs/`.
 
-Для новой версии Ozon обновите [Target.kt](patches/src/main/kotlin/local/ozon/Target.kt). Проверьте APK с помощью [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop/releases/latest) и параметра `patch --validate`. На телефоне проверьте ленту при подгрузке, расстояние между колонками, поиск и открытие товара.
+Если новая версия Ozon несовместима, адаптируйте патчи и [Target.kt](patches/src/main/kotlin/local/ozon/Target.kt) в ветке `dev`. Проверьте APK с помощью [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop/releases/latest) и параметра `patch --validate`.
 
 Изменения вносите в ветку `dev`. Коммиты с префиксом `feat:` или `fix:` запускают предварительный выпуск. Для стабильного выпуска объедините `dev` с `main` через merge commit. [Процесс выпуска](.github/workflows/release.yml) проверяет раскладку, собирает пакет и обновляет каталог Manager.
 
