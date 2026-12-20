@@ -22,7 +22,7 @@ val gridPatch = patch(
     description = "Убирает баннеры и пустые места между товарами. Сохраняет порядок товаров и их кнопки.",
 ) {
     compatibleWith(ozon)
-    extendWith("extensions/layout.mpe")
+    dependsOn(ozonExtension)
     execute {
         installLayoutFilter()
         check(classDefByOrNull(BANNER)?.interfaces?.contains(GRID + "TileItemDTO;") == true) {

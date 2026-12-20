@@ -5,6 +5,14 @@ import unittest
 
 
 class LayoutTests(unittest.TestCase):
+    def test_interface_flags(self):
+        with tempfile.TemporaryDirectory() as classes:
+            root = Path(__file__).resolve().parents[1]
+            subprocess.run(["javac", "--release", "8", "-encoding", "UTF-8", "-d", classes,
+                            root / "extensions/extension/src/main/java/local/ozon/InterfaceFlags.java",
+                            root / "tests/InterfaceFlagsTest.java"], check=True)
+            subprocess.run(["java", "-cp", classes, "local.ozon.InterfaceFlagsTest"], check=True)
+
     def test_feed_layout(self):
         with tempfile.TemporaryDirectory() as classes:
             root = Path(__file__).resolve().parents[1]

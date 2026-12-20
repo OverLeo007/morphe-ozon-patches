@@ -27,14 +27,22 @@
 
 Патчи приватности ограничивают AppsFlyer и отключают отправку отчётов Sentry. События самого Ozon и запросы рекомендаций сохраняются. Некоторые рекламные ссылки могут открываться иначе. Для изменения только интерфейса отключите **Limit AppsFlyer attribution** и **Disable Ozon Sentry reports**.
 
+### Фича-тогглы
+
+Включите патч **Ozon interface toggles**, соберите приложение и откройте **Настройки → Фича-тогглы** под пунктом **Тема** в русском интерфейсе. Патч показывает 16 настроек поиска, карточки товара, навигации, Fresh и галереи отелей. Раздел доступен на экране настроек профиля с аватаром.
+
+У каждой функции есть описание и значение из Ozon. Нажмите **Вкл** или **Выкл**, чтобы сохранить свой выбор на устройстве. **Как в Ozon** снимает выбор для одной функции, **Сбросить все** — для всего списка. После сброса приложение снова использует актуальные значения Ozon.
+
+Некоторые изменения видны только после повторного открытия экрана или перезапуска приложения. Если Ozon не прислал нужный блок, переключатель не добавит его на страницу.
+
 ## Поддерживаемые версии и патчи
 
 <!-- PATCHES_START -->
-> **[v1.1.0](https://github.com/OverLeo007/morphe-patches/releases/tag/v1.1.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**6 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.2.0-dev.1](https://github.com/OverLeo007/morphe-patches/releases/tag/v1.2.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**7 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Ozon**](PATCHES.md#ozon-ruozonappandroid) | 6 | `19.48.1` | [`ru.ozon.app.android`](https://play.google.com/store/apps/details?id=ru.ozon.app.android) |
+| 1 | [**Ozon**](PATCHES.md#ozon-ruozonappandroid) | 7 | `19.48.1` | [`ru.ozon.app.android`](https://play.google.com/store/apps/details?id=ru.ozon.app.android) |
 <!-- PATCHES_END -->
 
 ## Автоматические обновления

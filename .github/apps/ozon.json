@@ -11,12 +11,15 @@
     "Hide Ozon floating promo",
     "Hide Ozon grid banners",
     "Hide Ozon one-ruble hint",
-    "Limit AppsFlyer attribution"
+    "Limit AppsFlyer attribution",
+    "Ozon interface toggles"
   ],
   "extensions": [
     "extensions/layout.mpe"
   ],
   "requiredClasses": [
-    "Llocal/ozon/FeedLayout;"
+    "Llocal/ozon/FeedLayout;",
+    "Llocal/ozon/TogglePanel;",
+    "Llocal/ozon/InterfaceFlags;"
   ]
 }

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.1.0** (`main`) · **6 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.2.0-dev.1** (`dev`) · **7 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -16,5 +16,6 @@
 | **Hide Ozon grid banners** | Убирает баннеры и пустые места между товарами. Сохраняет порядок товаров и их кнопки. |
 | **Hide Ozon one-ruble hint** | Пропускает всплывающую подсказку «Товары за 1 ₽». Остальные подсказки сохраняются. |
 | **Limit AppsFlyer attribution** | Останавливает AppsFlyer после инициализации. Переходы по некоторым рекламным ссылкам могут измениться. |
+| **Ozon interface toggles** | Добавляет в настройки пункт «Фича-тогглы». Меняет функции интерфейса на этом устройстве с возможностью сброса. |
 
 ---
