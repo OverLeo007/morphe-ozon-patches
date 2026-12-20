@@ -132,3 +132,12 @@ node_modules/
 # Ignore IDEA files
 .idea/
 local.properties
+
+.work/
+*.jks
+*.pass
+*.keystore
+*.mpp
+*.apks
+*.aab
+*.p12

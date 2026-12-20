@@ -1,1 +1,1 @@
-// Root build configuration for morphe-patches-template
+// Build settings for the independent Ozon cleanup patch bundle.
