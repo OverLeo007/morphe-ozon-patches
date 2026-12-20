@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/OverLeo007/morphe-patches/compare/v1.0.1...v1.1.0) (2026-12-20)
+
+### ✨ New Features
+
+* publish OverLeo's patches with per-app compatibility checks ([f68e227](https://github.com/OverLeo007/morphe-patches/commit/f68e22772dd0d7435a369a094c5404f8483cae9e))
+
 ## [1.1.0-dev.1](https://github.com/OverLeo007/morphe-patches/compare/v1.0.1...v1.1.0-dev.1) (2026-12-20)
 
 ### ✨ New Features
